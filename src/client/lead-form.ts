@@ -18,7 +18,28 @@ const HONEYPOT = "website";
 const SUCCESS_TEXT = "Thank you! We received your message and will contact you shortly.";
 const ERROR_TEXT = "Sorry, something went wrong. Please try again or call us.";
 const RATE_LIMIT_TEXT = "Too many tries — please wait a minute and try again.";
+const NO_LINKS_TEXT = "No links allowed. Please submit again with no link.";
 const MAX_FILE_MB = 10;
+/**
+ * Anything that looks like a link: a scheme (http://, ftp://), "www.", an
+ * HTML/BBCode link, or a bare domain such as example.com or bit.ly/x.
+ * Decimals like "3.5" and abbreviations like "e.g." do not match.
+ */
+const LINK_PATTERN = new RegExp(
+  [
+    String.raw`\b[a-z][a-z0-9+.-]*:\/\/`,
+    String.raw`\bwww\.`,
+    String.raw`<\s*a[\s>]`,
+    String.raw`\[\/?url`,
+    String.raw`\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|info|biz|io|co|uk|ly|gl|xyz|site|online|shop|store|app|dev|top|club|link|click|live|ru|cn|tk|ml|ga|cf|gq|pw|cc|ws|tv|de|fr|nl|eu|au)\b`,
+  ].join("|"),
+  "i",
+);
+
+/** True when the text contains something that looks like a link. */
+export function hasLink(text: string): boolean {
+  return LINK_PATTERN.test(text);
+}
 const IMAGE_EXT = /\.(jpe?g|png|gif|webp|heic|heif)$/i;
 const TRACK = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "fbclid"] as const;
 const STORE_KEY = "tigon_first_touch";
@@ -137,6 +158,12 @@ function validate(form: HTMLFormElement): HTMLInputElement | HTMLTextAreaElement
     if (phone.value.replace(/\D/g, "").length < 10) fail(phone, "Please enter a phone number with at least 10 digits.");
   }
 
+  const comments = field(form, "comments");
+  if (comments) {
+    setError(comments, "");
+    if (hasLink(comments.value)) fail(comments, NO_LINKS_TEXT);
+  }
+
   form.querySelectorAll<HTMLInputElement>('input[type="file"]').forEach((input) => {
     setError(input, "");
     const file = input.files?.[0];
@@ -172,7 +199,7 @@ function buildData(form: HTMLFormElement): FormData {
 async function send(form: HTMLFormElement) {
   const invalid = validate(form);
   if (invalid) {
-    status(form, "Please fix the highlighted fields.", "error");
+    status(form, invalid.name === "comments" && hasLink(invalid.value) ? NO_LINKS_TEXT : "Please fix the highlighted fields.", "error");
     (invalid as HTMLElement).focus();
     return;
   }

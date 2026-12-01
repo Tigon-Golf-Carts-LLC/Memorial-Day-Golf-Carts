@@ -153,6 +153,40 @@ describe("TIGON lead forms in a browser", { skip: skipReason || false }, () => {
     await page.close();
   });
 
+  test("a link in Comments is refused with 'No links allowed'", async () => {
+    const page = await browser.newPage();
+    const posts = await interceptWebhook(page, { status: 200, body: { ok: true } });
+    await page.goto(`${origin}/contact/`);
+    const form = page.locator('[data-testid="form-contact"]');
+    await form.locator('[name="first_name"]').fill("Jane");
+    await form.locator('[name="last_name"]').fill("Sample");
+    await form.locator('[name="email"]').fill("jane@example.com");
+    await form.locator('[name="phone1"]').fill("5550102000");
+
+    for (const text of ["See https://spam.example/x", "visit www.cheap-carts", "go to cheapcarts.com now"]) {
+      await form.locator('[name="comments"]').fill(text);
+      await form.locator('button[type="submit"]').click();
+      await page.waitForFunction(() =>
+        document.querySelector('[data-testid="form-contact"] [data-lead-status]')?.getAttribute("data-state") === "error",
+      );
+      assert.equal(
+        await form.locator("[data-lead-status]").textContent(),
+        "No links allowed. Please submit again with no link.",
+        text,
+      );
+      assert.equal(posts.length, 0, `"${text}" must not be sent`);
+    }
+
+    await form.locator('[name="comments"]').fill("Is the 4.5 kW cart still available? e.g. in red.");
+    await form.locator('button[type="submit"]').click();
+    await page.waitForFunction(() =>
+      document.querySelector('[data-testid="form-contact"] [data-lead-status]')?.getAttribute("data-state") === "ok",
+    );
+    assert.equal(posts.length, 1, "comments without a link are sent");
+    assert.equal(part(posts[0], "website"), "");
+    await page.close();
+  });
+
   test("first-touch UTMs survive to a later page; the modal is on it", async () => {
     const context = await browser.newContext();
     const page = await context.newPage();
