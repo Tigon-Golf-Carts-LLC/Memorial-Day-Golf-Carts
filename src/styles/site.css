@@ -1042,6 +1042,7 @@ small, .note { font-size: 0.875rem; color: var(--muted); }
 .lead-form__field input[readonly] { background: var(--surface); color: var(--muted); }
 .lead-form__field input[type="file"] { padding: 8px; border-style: dashed; }
 .lead-form__field input[aria-invalid="true"], .lead-form__field textarea[aria-invalid="true"] { border-color: var(--red); }
+.lead-form__hint { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--muted); }
 .lead-form__error { display: block; margin-top: 4px; font-size: 0.85rem; font-weight: 600; color: var(--red); }
 .lead-form__intro { margin-top: 0; }
 .lead-form__about { margin: 0 0 14px; padding: 10px 12px; background: var(--navy-soft); border-radius: var(--radius); color: var(--ink); }

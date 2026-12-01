@@ -103,7 +103,7 @@ export function leadForm(options: {
 
   const locked = Boolean(cart);
   const photo = (n: number) => `      <label class="lead-form__field" for="${esc(fid(`image_${n}`))}">
-        <span>Photo ${n}</span>
+        <span>Image ${n}</span>
         <input id="${esc(fid(`image_${n}`))}" type="file" name="image_${n}" accept="${IMAGE_ACCEPT}">
       </label>`;
 
@@ -116,19 +116,20 @@ ${input({ name: "first_name", label: "First name", required: true, half: true, a
 ${input({ name: "last_name", label: "Last name", required: true, half: true, autocomplete: "family-name" })}
 ${input({ name: "email", label: "Email", type: "email", required: true, half: true, autocomplete: "email" })}
 ${input({ name: "phone1", label: "Phone", type: "tel", required: true, half: true, autocomplete: "tel" })}
-${input({ name: "phone2", label: "Alternate phone", type: "tel", half: true })}
+${input({ name: "phone2", label: "Phone 2", type: "tel", half: true })}
 ${input({ name: "zip_code", label: "ZIP code", half: true, autocomplete: "postal-code", inputmode: "numeric" })}
 ${input({ name: "address", label: "Address", autocomplete: "street-address" })}
 ${input({ name: "brand", label: "Brand", half: true, value: cart?.brand, readonly: locked && Boolean(cart?.brand), placeholder: locked ? "" : "e.g. TIGON, Evolution, Epic" })}
 ${input({ name: "model", label: "Model", half: true, value: cart?.model, readonly: locked && Boolean(cart?.model), placeholder: locked ? "" : "Model you are interested in" })}
-${input({ name: "vin_number", label: "VIN (optional)", half: true, value: cart?.vin, readonly: locked && Boolean(cart?.vin) })}
-${input({ name: "sku_number", label: "Stock # / SKU (optional)", half: true, value: cart?.sku, readonly: locked && Boolean(cart?.sku) })}
+${input({ name: "vin_number", label: "VIN", half: true, value: cart?.vin, readonly: locked && Boolean(cart?.vin) })}
+${input({ name: "sku_number", label: "SKU", half: true, value: cart?.sku, readonly: locked && Boolean(cart?.sku) })}
     <label class="lead-form__field" for="${esc(fid("comments"))}">
-      <span>Message</span>
-      <textarea id="${esc(fid("comments"))}" name="comments" rows="4" placeholder="${esc(options.messagePlaceholder ?? "How can we help?")}" data-testid="input-${esc(fid("comments"))}"></textarea>
+      <span>Comments</span>
+      <textarea id="${esc(fid("comments"))}" name="comments" rows="4" placeholder="${esc(options.messagePlaceholder ?? "How can we help?")}" aria-describedby="${esc(fid("comments-hint"))}" data-testid="input-${esc(fid("comments"))}"></textarea>
+      <small class="lead-form__hint" id="${esc(fid("comments-hint"))}">No links allowed.</small>
     </label>
     <fieldset class="lead-form__photos">
-      <legend>Photos (optional) — up to 10 MB each: jpg, png, gif, webp or heic</legend>
+      <legend>Images (optional) — up to 10 MB each: jpg, png, gif, webp or heic</legend>
 ${photo(1)}
 ${photo(2)}
 ${photo(3)}
